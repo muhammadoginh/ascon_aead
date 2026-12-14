@@ -2,8 +2,8 @@
   "_comment": "Timing parameters for multilink_sim.py. Every value has a 'source'. Values marked PLACEHOLDER must be replaced by measurements (plan.md W4) before numbers go into the paper.",
 
   "core": {
-    "fclk_hz": 281.7e6,
-    "source": "scripts/find_fmax_ooc.tcl, ascon_aead_array K=1 (current RTL), xc7z020clg400-1, Vivado 2023.2, post-route: 3.550 ns met (WNS +0.101 ns). K=2/4/8: 277.8/281.7/274.0 MHz. Re-run on 2026.1.",
+    "fclk_hz": 142.857e6,
+    "source": "MEASURED prototype overlay clock: ascon_gw K=4 integrated overlay closes timing at 142.857 MHz (1000/7) on PYNQ-Z1 xc7z020, WNS +0.3 ns; K=4 fails at 200 MHz (WNS -1.338 ns, ceiling ~158 MHz). Architecture OOC Fmax (Table I, higher): array K=1/2/4/8 = 281.7/277.8/281.7/274.0 MHz (find_fmax_ooc.tcl, Vivado 2023.2). Core is ~4% of AXI-Lite gateway time -> prototype is bus-bound.",
     "cycles": "14 + 9*(N-1) + (1 if AD) + 14, N = AD blocks + PT blocks (RTL-verified, tb_encypt / tb_decrypt)"
   },
 
@@ -17,18 +17,18 @@
     },
     "axilite": {
       "description": "CPU drives the AXI4-Lite registers of ascon_aead_axi_multi; one bus shared by all cores.",
-      "access_ns": 150.0,
+      "access_ns": 194.15,
       "shared_bus": true,
-      "source": "PLACEHOLDER: typical Zynq-7000 GP0 MMIO access from C; measure on PYNQ-Z1 (W4)"
+      "source": "MEASURED on PYNQ-Z1 (gw_latency, 20000 runs/msg): (mean_us - core_ns)/axilite_accesses across 4 message sizes = 195.1/193.5/194.6/193.4 ns, mean 194.15 ns; size-independent to <1%."
     }
   },
 
   "software": {
     "a9_c": {
       "description": "Ascon-AEAD128 C reference on the Cortex-A9 (PYNQ-Z1 PS, 650 MHz)",
-      "round_ns": 40.0,
-      "per_message_ns": 300.0,
-      "source": "PLACEHOLDER: measure encrypt/decrypt per message type on PYNQ-Z1 (W4)"
+      "round_ns": 204.380,
+      "per_message_ns": -725.6,
+      "source": "MEASURED on PYNQ-Z1 Cortex-A9 (pynq/sw_baseline.c, gcc -O2, 200000 reps/op, bit-exact vs ascon.py). Linear fit of per-op latency vs permutation rounds, R in [32,56], enc+dec pooled: t_op = 204.38*R - 725.6 ns. Measured per-op 5.8 us (R=32) to 10.9 us (R=56). Negative intercept is a fit artifact; valid only for R>=32."
     },
     "esp32_tinyjambu_prior": {
       "description": "Prior work (ESP32, TinyJAMBU, software), per message",
